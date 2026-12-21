@@ -2956,3 +2956,22 @@ body {
     gap: 4px;
   }
 }
+
+/* Bigger offer images in the offers list (was 90px) */
+.bundle-row-img {
+  width: 150px;
+  height: 150px;
+  align-self: center;
+}
+@media (max-width: 600px) {
+  .bundle-row-img {
+    width: 120px;
+    height: 120px;
+  }
+}
+@media (max-width: 380px) {
+  .bundle-row-img {
+    width: 100px;
+    height: 100px;
+  }
+}
