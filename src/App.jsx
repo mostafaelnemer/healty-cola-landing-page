@@ -675,7 +675,20 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
     .map(b => ({ bundle: b, qty: cart[b.id] }))
   const cartCheckoutTotal = calcOrderTotal(cartItems)
 
-  const addToCart = (bundleId) => bundles.some(b => b.id === bundleId && b.flavorsAvailable !== false) && setCart(c => ({ ...c, [bundleId]: (c[bundleId] || 0) + 1 }))
+  // const addToCart = (bundleId) => bundles.some(b => b.id === bundleId && b.flavorsAvailable !== false) && setCart(c => ({ ...c, [bundleId]: (c[bundleId] || 0) + 1 }))
+  // "أضف للسلة" → add the offer and open the order page right away, so the customer
+  // chooses the flavors (spread jars / cans) before anything else.
+  const addToCart = (bundleId) => {
+    if (!offersReady || checkoutLock.current) return
+    if (!bundles.some(b => b.id === bundleId && b.flavorsAvailable !== false)) return
+    const next = { ...cart, [bundleId]: (cart[bundleId] || 0) + 1 }
+    setCart(next)
+    const items = bundles
+      .filter(b => b.flavorsAvailable !== false && (next[b.id] || 0) > 0)
+      .map(b => ({ bundle: b, qty: next[b.id] }))
+    checkoutLock.current = true
+    onConfirm(items)
+  }
   const setQty = (bundleId, val) => {
     if (!bundles.some(b => b.id === bundleId && b.flavorsAvailable !== false)) return
     if (val <= 0) {
