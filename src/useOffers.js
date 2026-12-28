@@ -1,5 +1,6 @@
 import { shippingFee, shippingLabel, shippingMode } from './shipping.js'
-import { flavorData } from './flavorCatalog.js'
+import { flavorData, defaultFlavorsForGroup } from './flavorCatalog.js'
+import { flavorImageById } from './flavorImages.js'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
 export const OffersPreviewContext = createContext(null)
@@ -24,6 +25,33 @@ export async function restSelect(path, signal) {
   }
 }
 
+// Cola site combo offers ("2 سبريد … + 30 كانز …") saved without bundle components in the
+// dashboard: build them here so the customer picks the spread jars AND distributes the cans.
+function autoComboSelection(row, site) {
+  if (site !== 'cola' || row.selection) return null
+  const name = String(row.name || '')
+  const spread = name.match(/(\d+)\s*(?:برطمان\s*)?سبريد/)
+  if (!spread) return null
+  const cans = name.match(/(\d+)\s*كان[زس]/)
+  const spreadQty = Number(spread[1])
+  const cansQty = Number(cans?.[1] || row.units) || 0
+  if (!spreadQty) return null
+  const items = [{ key: 'spread', label: 'سبريد', qty: spreadQty, choose: spreadQty, group: 'spread' }]
+  if (cansQty) items.push({ key: 'cola', label: 'كانز كولا', qty: cansQty, choose: cansQty, group: 'cola' })
+  return { version: 1, mode: 'components', items }
+}
+
+function withFlavorImages(list, selection) {
+  const base = Array.isArray(list) ? list.filter(f => f && typeof f === 'object') : []
+  const groups = (selection?.items || []).map(i => i.group)
+  const out = base.map(f => ({ ...f, group: f.group || 'cola' }))
+  // the dashboard list for these offers only has cola flavors → add the spread flavors
+  for (const g of groups) {
+    if (!out.some(f => f.group === g)) out.push(...defaultFlavorsForGroup(g))
+  }
+  return out.map(f => ({ ...f, image: f.image || flavorImageById[f.group]?.[f.id] }))
+}
+
 export function mapOffer(row, local, site = row.site) {
   const price = Number(row.price)
   const originalPrice = Number(row.original_price)
@@ -40,7 +68,12 @@ export function mapOffer(row, local, site = row.site) {
     saving: Math.max(0, originalPrice - price),
     units: row.units,
     unitsLabel: row.units_label || `${row.units} قطعة`,
-    ...flavorData(row.flavors, site, row.slug, local, row.selection, shared),
+    ...(() => {
+      const auto = autoComboSelection(row, site)
+      const selection = row.selection || auto
+      const raw = auto || row.selection ? withFlavorImages(row.flavors, selection) : row.flavors
+      return flavorData(raw, site, row.slug, local, selection, shared)
+    })(),
     image: row.image_url || local?.image || null,
     accent: row.accent,
     deliveryNote: shippingLabel(row, site),
