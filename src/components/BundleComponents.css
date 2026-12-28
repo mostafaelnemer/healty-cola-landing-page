@@ -28,3 +28,8 @@
 .bc-stepper button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #d1d5db; background: #fff; font-size: 1.1rem; cursor: pointer; }
 .bc-stepper button:disabled { opacity: 0.35; cursor: default; }
 .bc-stepper span { min-width: 22px; text-align: center; font-weight: 800; }
+
+/* stepper under the flavor name (not far away on the other side) */
+.bc-dist-row { flex-wrap: wrap; }
+.bc-dist-row .bc-stepper { flex-basis: 100%; justify-content: flex-start; padding-inline-start: 46px; margin-top: 2px; }
+.bc-stepper button { display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding: 0; font-family: system-ui, sans-serif; }

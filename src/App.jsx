@@ -309,6 +309,7 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
   const [address, setAddress] = useState('')
   const [notes, setNotes] = useState('')
   const [status, setStatus] = useState('idle')
+  const [flavorError, setFlavorError] = useState('')
   // purchaseSubmitLock prevents re-entry during the async submit.
   // It is set to the eventId string (not just true) so we can detect
   // if a second call arrives with the same or a different eventId.
@@ -397,11 +398,18 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
     if (purchaseSubmitLock.current) return
 
     setTouched({ name: true, phone: true, gov: true, address: true })
-    if (cartItems.some((item, i) => {
+    const incompleteIdx = cartItems.findIndex((item, i) => {
       if (item.bundle.flavorsAvailable === false) return true
       if (needsComponents(item.bundle)) return !bundleValuesComplete(item.bundle.components, itemComponents[i])
       return item.bundle.flavorOptions.reduce((sum, f) => sum + (itemFlavors[i][f.id] || 0), 0) !== unitsPerBundle(item.bundle) * item.qty
-    })) return
+    })
+    if (incompleteIdx !== -1) {
+      // tell the customer what's missing instead of doing nothing
+      setFlavorError('لسه محتاج تكمّل اختيار النكهات — وزّع كل القطع (السبريد والكانزات) الأول.')
+      document.getElementById(`flavors-${incompleteIdx}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
+    setFlavorError('')
     const currentErrors = {
       name: !name.trim() ? 'الاسم مطلوب' : '',
       phone: !phone.trim() ? 'رقم الموبايل مطلوب' : !/^01[0-9]{9}$/.test(phone.trim()) ? 'رقم غير صحيح، مثال: 01XXXXXXXXX' : '',
@@ -589,6 +597,7 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
               </div>
             </div>
           </div>
+          <div id={`flavors-${i}`} />
           {needsComponents(item.bundle) ? (
             <BundleComponents
               components={item.bundle.components}
@@ -651,6 +660,7 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
         </div>
       </div>
 
+      {flavorError && <p className="field-msg error flavor-error" role="alert">{flavorError}</p>}
       <button className="confirm-order-btn" onClick={handleSubmit} disabled={status === 'sending'}>
         {status === 'sending' ? '⏳ جاري تسجيل الطلب…' : 'تأكيد الطلب'}
       </button>

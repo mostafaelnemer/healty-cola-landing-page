@@ -3067,3 +3067,5 @@ body {
 /* keep intrinsic width/height attributes from stretching images */
 .topbar-logo, .footer-logo { width: auto; }
 .hero-spread-cluster .jar { height: auto; }
+
+.flavor-error { text-align: center; margin: 10px 0; font-weight: 700; }
