@@ -123,22 +123,23 @@ const heroSpreads = [
 ]
 
 function HeroSpread() {
+  // 3 jars at a time (big one in front, two behind), changing to the next 3 flavors every 3s
   const [i, setI] = useState(0)
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const t = setInterval(() => setI(v => (v + 1) % heroSpreads.length), 2600)
+    const t = setInterval(() => setI(v => (v + 3) % heroSpreads.length), 3000)
     return () => clearInterval(t)
   }, [])
+  const trio = [0, 1, 2].map(k => heroSpreads[(i + k) % heroSpreads.length])
   return (
     <div className="hero-can-item spread">
       <div className="bottle-platform spread-platform" />
-      <div className="hero-spread-stack">
-        {heroSpreads.map((s, idx) => (
-          <img key={s.name} src={s.img} alt={idx === i ? `Healthy Spread ${s.name} — بدون سكر مضاف` : ''} aria-hidden={idx !== i} className={idx === i ? 'is-on' : ''} loading={idx === 0 ? 'eager' : 'lazy'} />
-        ))}
+      <div className="hero-spread-cluster" key={i}>
+        <img className="jar jar-side jar-a" src={trio[1].img} alt={`Healthy Spread ${trio[1].name}`} />
+        <img className="jar jar-side jar-b" src={trio[2].img} alt={`Healthy Spread ${trio[2].name}`} />
+        <img className="jar jar-main" src={trio[0].img} alt={`Healthy Spread ${trio[0].name} — بدون سكر مضاف`} />
       </div>
       <div className="bottle-label spread-label">
-        <span className="bottle-label-line">سبريد · {heroSpreads[i].name}</span>
+        <span className="bottle-label-line">سبريد · {heroSpreads.length} نكهات</span>
       </div>
     </div>
   )
