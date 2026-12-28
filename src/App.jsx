@@ -62,6 +62,9 @@ const calcOrderOriginalTotal = (items) => calcItemsOriginalSubtotal(items) + cal
 /** عدد العبوات في العرض الواحد — بييجي من الداشبورد (units) */
 const unitsPerBundle = (bundle) => Math.max(1, Number(bundle?.units) || 12)
 const needsComponents = (bundle) => Array.isArray(bundle?.components) && bundle.components.length > 0
+// "distribute" components scale with the offer quantity (offer ×2 → 4 jars + 60 cans to distribute)
+const itemComponentsFor = (item) => (item.bundle.components || []).map(c =>
+  c.distribute ? { ...c, qty: c.qty * (item.qty || 1), choose: c.choose * (item.qty || 1) } : c)
 
 /** العروض المحلية: fallback + مصدر الصور المحلية. الـ id هنا لازم يطابق الـ slug في الداشبورد */
 const LOCAL_BUNDLES = [
@@ -319,7 +322,7 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
     initialItems.map(item => distributeFlavors(item.bundle.flavorOptions, unitsPerBundle(item.bundle) * item.qty))
   )
   const [itemComponents, setItemComponents] = useState(() =>
-    initialItems.map(item => needsComponents(item.bundle) ? emptyBundleValues(item.bundle.components) : null)
+    initialItems.map(item => needsComponents(item.bundle) ? emptyBundleValues(itemComponentsFor(item)) : null)
   )
 
   // ── Abandoned cart: save what the customer typed (1.5s after they stop typing) ──
@@ -331,7 +334,7 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
     address: address.trim(),
     notes: notes.trim(),
     items: items.map((item, i) => needsComponents(item.bundle)
-      ? `${item.bundle.name} ×${item.qty} (${describeBundleValues(item.bundle.components, itemComponents[i])})`
+      ? `${item.bundle.name} ×${item.qty} (${describeBundleValues(itemComponentsFor(item), itemComponents[i])})`
       : `${item.bundle.name} ×${item.qty} (${describeFlavors(item.bundle, itemFlavors[i] || {})})`).join(' | '),
     total: items.length ? calcOrderTotal(items) : null,
   })
@@ -383,7 +386,7 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
   const buildOrderSummary = () =>
     cartItems.map((item, i) => {
       const summary = needsComponents(item.bundle)
-        ? `${item.bundle.name} ×${item.qty} (${describeBundleValues(item.bundle.components, itemComponents[i])})`
+        ? `${item.bundle.name} ×${item.qty} (${describeBundleValues(itemComponentsFor(item), itemComponents[i])})`
         : `${item.bundle.name} ×${item.qty} (${describeFlavors(item.bundle, itemFlavors[i])})`
       return summary
     }).join(' | ')
@@ -400,7 +403,7 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
     setTouched({ name: true, phone: true, gov: true, address: true })
     const incompleteIdx = cartItems.findIndex((item, i) => {
       if (item.bundle.flavorsAvailable === false) return true
-      if (needsComponents(item.bundle)) return !bundleValuesComplete(item.bundle.components, itemComponents[i])
+      if (needsComponents(item.bundle)) return !bundleValuesComplete(itemComponentsFor(item), itemComponents[i])
       return item.bundle.flavorOptions.reduce((sum, f) => sum + (itemFlavors[i][f.id] || 0), 0) !== unitsPerBundle(item.bundle) * item.qty
     })
     if (incompleteIdx !== -1) {
@@ -522,7 +525,7 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
                     <span className="success-label">النكهات</span>
                     <span className="success-val">
                       {needsComponents(item.bundle)
-                        ? describeBundleValues(item.bundle.components, itemComponents[i])
+                        ? describeBundleValues(itemComponentsFor(item), itemComponents[i])
                         : describeFlavors(item.bundle, itemFlavors[i])}
                     </span>
                   </div>
@@ -600,7 +603,7 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
           <div id={`flavors-${i}`} />
           {needsComponents(item.bundle) ? (
             <BundleComponents
-              components={item.bundle.components}
+              components={itemComponentsFor(item)}
               values={itemComponents[i] ?? {}}
               onChange={(value) => setItemComponents(prev => prev.map((x, idx) => idx === i ? value : x))}
             />
@@ -685,20 +688,9 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
     .map(b => ({ bundle: b, qty: cart[b.id] }))
   const cartCheckoutTotal = calcOrderTotal(cartItems)
 
-  // const addToCart = (bundleId) => bundles.some(b => b.id === bundleId && b.flavorsAvailable !== false) && setCart(c => ({ ...c, [bundleId]: (c[bundleId] || 0) + 1 }))
-  // "أضف للسلة" → add the offer and open the order page right away, so the customer
-  // chooses the flavors (spread jars / cans) before anything else.
-  const addToCart = (bundleId) => {
-    if (!offersReady || checkoutLock.current) return
-    if (!bundles.some(b => b.id === bundleId && b.flavorsAvailable !== false)) return
-    const next = { ...cart, [bundleId]: (cart[bundleId] || 0) + 1 }
-    setCart(next)
-    const items = bundles
-      .filter(b => b.flavorsAvailable !== false && (next[b.id] || 0) > 0)
-      .map(b => ({ bundle: b, qty: next[b.id] }))
-    checkoutLock.current = true
-    onConfirm(items)
-  }
+  // Adds the offer to the cart (stays on the page so the same offer can be added again).
+  // Flavors (spread jars / cans) are chosen on the order page after «أكمل الطلب».
+  const addToCart = (bundleId) => bundles.some(b => b.id === bundleId && b.flavorsAvailable !== false) && setCart(c => ({ ...c, [bundleId]: (c[bundleId] || 0) + 1 }))
   const setQty = (bundleId, val) => {
     if (!bundles.some(b => b.id === bundleId && b.flavorsAvailable !== false)) return
     if (val <= 0) {

@@ -68,7 +68,7 @@ export default function BundleComponents({ components = [], values = {}, onChang
               <p className="bc-empty" role="status">مفيش نكهات متاحة للمكوّن ده حاليًا.</p>
             ) : component.distribute && !auto ? (
               <div className="bc-dist" role="group" aria-label={`توزيع نكهات ${component.label}`}>
-                {options.length > 1 && (
+                {options.length > 1 && component.choose > 4 && (
                   <div className="bc-dist-quick">
                     {options.map((option) => (
                       <button key={option.id} type="button" className="bc-chip" onClick={() => fillAll(component, option)}>
