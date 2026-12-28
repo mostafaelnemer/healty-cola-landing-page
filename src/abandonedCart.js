@@ -4,7 +4,8 @@
 
 const AC_URL = import.meta.env.VITE_DASHBOARD_SUPABASE_URL || 'https://aetvhubmfizgklgvlays.supabase.co'
 const AC_KEY = import.meta.env.VITE_DASHBOARD_SUPABASE_KEY || 'sb_publishable_ewMKrI3GLRrIZ6JGH1KzdQ_IP4IZNVM'
-const SID_KEY = 'ht_ac_sid'
+// v2: new key so tabs that already ordered with the old id start a fresh cart
+const SID_KEY = 'ht_ac_sid2'
 
 export function cartSessionId() {
   try {
@@ -41,6 +42,11 @@ export function saveAbandonedCart(data) {
   } catch {
     /* ignore */
   }
+}
+
+/** After an order: the next cart in this tab gets a new row (not merged into the ordered one). */
+export function resetCartSession() {
+  try { sessionStorage.removeItem(SID_KEY) } catch { /* ignore */ }
 }
 
 /** Worth saving once there's a phone we can call (or at least 8 digits typed). */

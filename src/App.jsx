@@ -22,7 +22,7 @@ import spreadVegan from './assets/spread/spread-vegan.webp'
 import spreadPeanuts from './assets/spread/spread-peanuts.webp'
 import spreadKids from './assets/spread/spread-kids.webp'
 import { useOffers } from './useOffers'
-import { saveAbandonedCart, hasContact } from './abandonedCart.js'
+import { saveAbandonedCart, hasContact, resetCartSession } from './abandonedCart.js'
 import BundleComponents from './components/BundleComponents.jsx'
 import { emptyBundleValues, bundleValuesComplete, describeBundleValues } from './components/bundleSelection.js'
 import './App.css'
@@ -478,6 +478,7 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
 
       // Abandoned cart: this customer ordered → mark the saved cart as "ordered"
       saveAbandonedCart({ ...abandonedRef.current(), status: 'ordered' })
+      resetCartSession()
 
       window.history.pushState({}, '', '/confirmation_order')
       setStatus('done')
