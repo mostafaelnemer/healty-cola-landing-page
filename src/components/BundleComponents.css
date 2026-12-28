@@ -29,20 +29,23 @@
 .bc-stepper button:disabled { opacity: 0.35; cursor: default; }
 .bc-stepper span { min-width: 22px; text-align: center; font-weight: 800; }
 
-/* flavors side by side as small cards (shorter page) */
-.bc-dist { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; }
+/* flavor rows — same look as spread.healthyandtasty.net (stepper | name | photo) */
+.bc-dist { display: grid; gap: 10px; }
 .bc-dist-quick { grid-column: 1 / -1; }
-.bc-dist-row { flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 10px 6px; }
-.bc-dist-row img { width: 56px; height: 56px; }
-.bc-dist-name { flex: none; font-size: 0.9rem; line-height: 1.3; min-height: 2.6em; display: flex; align-items: center; }
-.bc-dist-row .bc-stepper { justify-content: center; }
-.bc-stepper button { display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding: 0; font-family: system-ui, sans-serif; }
+.bc-dist-row { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid #ececf1; border-radius: 14px; background: #fafafa; text-align: start; }
+.bc-dist-row.is-on { border-color: #f3d38a; background: #fffbf0; }
+.bc-dist-row .bc-stepper { order: 0; flex: none; }
+.bc-dist-name { order: 1; flex: 1; font-size: 1.05rem; font-weight: 800; min-height: 0; }
+.bc-dist-row img, .bc-dist-row .bc-option-dot { order: 2; flex: none; width: 52px; height: 52px; object-fit: contain; border-radius: 10px; background: #fff; padding: 4px; }
+.bc-stepper { display: inline-flex; align-items: center; gap: 0; border: 1px solid #e3e3ea; border-radius: 999px; background: #fff; overflow: hidden; }
+.bc-stepper button { width: 40px; height: 40px; border: 0; border-radius: 0; background: transparent; color: #5b21b6; font-size: 1.25rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding: 0; font-family: system-ui, sans-serif; cursor: pointer; }
+.bc-stepper button:not(:disabled):hover { background: #f3ecff; }
+.bc-stepper button:disabled { color: #c4c4cc; opacity: 1; }
+.bc-stepper span { min-width: 34px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-inline: 1px solid #ececf1; font-weight: 800; }
 @media (max-width: 480px) {
-  .bc-dist { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .bc-dist-row { padding: 8px 2px; gap: 4px; }
+  .bc-dist-row { gap: 10px; padding: 10px; }
+  .bc-dist-name { font-size: 0.95rem; }
   .bc-dist-row img { width: 44px; height: 44px; }
-  .bc-dist-name { font-size: 0.78rem; }
-  .bc-stepper { gap: 3px; }
-  .bc-stepper button { width: 28px; height: 28px; font-size: 1rem; }
-  .bc-stepper span { min-width: 16px; }
+  .bc-stepper button { width: 34px; height: 36px; }
+  .bc-stepper span { min-width: 28px; height: 36px; }
 }
