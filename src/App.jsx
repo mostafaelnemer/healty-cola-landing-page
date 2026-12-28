@@ -31,7 +31,7 @@ import './App.css'
 
 const CAN_VOLUME_ML = 250
 const CAN_SIZE = `${CAN_VOLUME_ML} مل`
-const FLAVOR_COUNT_LABEL = '6 نكهات'
+const FLAVOR_COUNT_LABEL = '5 نكهات'
 
 /** ملخص الأحجام الرسمية للطلب — كانز 250 مل بست نكهات */
 const PRODUCT_SIZES_LABEL = `كانز ${CAN_SIZE} · ${FLAVOR_COUNT_LABEL}`
@@ -103,7 +103,7 @@ const LOCAL_BUNDLES = [
 const heroPerks = [
   {label: '0 سكر' },
   {label: '0 سعرات' },
-  {label: '6 نكهات' },
+  {label: '5 نكهات' },
   {label: 'بدون أسبارتام' },
   {label: 'محلى بالاستيفيا' },
   {label: 'مناسب للكيتو والدايت' },
@@ -149,14 +149,13 @@ const flavorShowcase = [
   { name: 'كولا', en: 'Cola', desc: 'الطعم الأصلي اللي بتحبه — صودا غنية بدون سكر.', image: canCola, accent: '#E63946' },
   { name: 'أناناس', en: 'Pineapple', desc: 'انتعاش استوائي حلو من غير سعرات.', image: canPineapple, accent: '#CA8A04' },
   { name: 'ليمون نعناع', en: 'Lemon Mint', desc: 'ليمون منعش مع نعناع بارد في كل رشفة.', image: canLemonMint, accent: '#65A30D' },
-  { name: 'برتقال', en: 'Orange', desc: 'برتقال طبيعي وخفيف على المعدة.', image: canOrange, accent: '#F97316' },
   { name: 'تفاح أخضر', en: 'Green Apple', desc: 'تفاح أخضر مقرمش وانتعاش طويل.', image: canGreenApple, accent: '#84CC16' },
   { name: 'توت مشكل', en: 'Mix Berries', desc: 'خلطة توت غنية وطعم مميز.', image: canMixBerries, accent: '#7E22CE' },
 ]
 
 const benefitCards = [
   { icon: '🔥', title: 'طعم كولا حقيقي', text: 'صودا قوية، نكهة غنية، وطعم حقيقي في أي وقت من اليوم.' },
-  { icon: '🌈', title: '6 نكهات مختلفة', text: 'كولا، أناناس، ليمون نعناع، برتقال، تفاح أخضر، وتوت مشكل — اختار اللي يعجبك.' },
+  { icon: '🌈', title: '5 نكهات مختلفة', text: 'كولا، أناناس، ليمون نعناع، تفاح أخضر، وتوت مشكل — اختار اللي يعجبك.' },
   { icon: '🍫', title: 'سبريد غني بدون سكر مضاف', text: 'سبريد بطعم غني وكريمي من غير سكر مضاف — للفطار أو كسناك في أي وقت.' },
   { icon: '💪', title: 'يناسب الكيتو والدايت ومرضى السكر', text: 'مناسب للرياضيين، مرضى السكر، نظام الكيتو، والأنظمة منخفضة السعرات.' },
 ]
@@ -164,9 +163,10 @@ const benefitCards = [
 const egyptGovs = ['القاهرة', 'الجيزة', 'الإسكندرية', 'دمياط', 'طنطا', 'المنصورة', 'السويس']
 
 const faqs = [
-  { q: 'إيه حجم كانز Healthy Cola؟', a: `كل الكانزات ${CAN_SIZE} — ${FLAVOR_COUNT_LABEL}: كولا، أناناس، ليمون نعناع، برتقال، تفاح أخضر، وتوت مشكل.` },
-  { q: 'إيه النكهات المتاحة؟', a: `6 نكهات: كولا، أناناس، ليمون نعناع، برتقال، تفاح أخضر، وتوت مشكل — وكلها بدون سكر.` },
-  { q: 'إيه العروض المتاحة؟', a: 'عرض 30 كانز بـ 600 جنيه بدل 725، وعرض 5 كانز + الكانز السادسة هدية بـ 125 جنيه بدل 150.' },
+  { q: 'إيه حجم كانز Healthy Cola؟', a: `كل الكانزات ${CAN_SIZE} — ${FLAVOR_COUNT_LABEL}: كولا، أناناس، ليمون نعناع، تفاح أخضر، وتوت مشكل.` },
+  { q: 'إيه النكهات المتاحة؟', a: `5 نكهات: كولا، أناناس، ليمون نعناع، تفاح أخضر، وتوت مشكل — وكلها بدون سكر.` },
+  // answer is built live from the offers in the dashboard (see the FAQ render below)
+  { q: 'إيه العروض المتاحة؟', a: '' },
   { q: 'التوصيل مجاني ولا بفلوس؟', a: SHIPPING_ONCE_LABEL },
   { q: 'الشحن بيتكرر على كل باقة؟', a: 'لا، الشحن مرة واحدة بس على الطلب كله — ولو طلبك كله عروض بتوصيل مجاني مش هتدفع شحن خالص.' },
   { q: 'التوصيل بياخد قد إيه؟', a: 'فريق Healthy Cola بيتواصل سريعاً لتأكيد الطلب، والتوصيل يبدأ خلال ساعات بعد التأكيد. معظم الطلبات تصل في نفس اليوم حسب المنطقة.' },
@@ -733,7 +733,7 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
             <span>بطريقة تناسب حياتك الصحية</span>
           </h1>
           <p className="hero-sub">
-            سبريد بدون سكر مضاف + كانز كولا 250 مل بـ6 نكهات — من غير ما تحرم نفسك ومن غير ما تبوّظ نظامك.
+            سبريد بدون سكر مضاف + كانز كولا 250 مل بـ5 نكهات — من غير ما تحرم نفسك ومن غير ما تبوّظ نظامك.
           </p>
           <DeliveryHighlight />
           <p className="hero-shipping-note">{shippingSummary(bundles, 'cola')}</p>
@@ -805,7 +805,7 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
 
       <section className="flavors-strip-section" id="flavors-section" aria-label="نكهات Healthy Cola">
         <div className="flavors-strip">
-          <span className="flavors-strip-label">6 نكهات:</span>
+          <span className="flavors-strip-label">5 نكهات:</span>
           {flavorShowcase.map((flavor) => (
             <span className="flavor-chip" key={flavor.name} style={{ '--flavor-accent': flavor.accent }}>
               <img src={flavor.image} alt={`كانز Healthy Cola ${flavor.name}`} loading="lazy" />
@@ -953,7 +953,7 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
                 <span>{item.q}</span>
                 <span className="faq-arrow" aria-hidden="true">{openFaq === i ? '▲' : '▼'}</span>
               </button>
-              {openFaq === i && <p className="faq-a">{item.q === 'التوصيل مجاني ولا بفلوس؟' ? (() => { const parts = bundles.map(bundle => { const label = shippingLabel(bundle, 'cola'); return label ? `${bundle.name}: ${label}` : '' }).filter(Boolean); return parts.length ? parts.join(' · ') + ' — ' + SHIPPING_ONCE_LABEL : 'لا توجد رسوم شحن معلنة على العروض الحالية' })() : item.a}</p>}
+              {openFaq === i && <p className="faq-a">{item.q === 'إيه العروض المتاحة؟' ? (() => { const fmt = n => Number(n).toLocaleString('en-US'); const parts = bundles.filter(b => b && b.name && b.price != null).map(b => `${String(b.name).replace(/^[\s:：-]+/, '').trim()} بـ ${fmt(b.price)} جنيه${b.originalPrice && Number(b.originalPrice) > Number(b.price) ? ` بدل ${fmt(b.originalPrice)}` : ''}`); return parts.length ? parts.join(' · ') + '.' : 'شوف العروض الحالية في قسم الباقات فوق.' })() : item.q === 'التوصيل مجاني ولا بفلوس؟' ? (() => { const parts = bundles.map(bundle => { const label = shippingLabel(bundle, 'cola'); return label ? `${bundle.name}: ${label}` : '' }).filter(Boolean); return parts.length ? parts.join(' · ') + ' — ' + SHIPPING_ONCE_LABEL : 'لا توجد رسوم شحن معلنة على العروض الحالية' })() : item.a}</p>}
             </div>
           ))}
         </div>
