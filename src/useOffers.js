@@ -24,6 +24,32 @@ export async function restSelect(path, signal) {
   }
 }
 
+export function mapOffer(row, local, site = row.site) {
+  const price = Number(row.price)
+  const originalPrice = Number(row.original_price)
+  const shared = Boolean(row.shared_id && row.shared_id !== row.id)
+
+  return {
+    id: row.slug,
+    name: row.name,
+    badge: row.badge || '',
+    description: row.description || '',
+    note: row.note || '',
+    price,
+    originalPrice,
+    saving: Math.max(0, originalPrice - price),
+    units: row.units,
+    unitsLabel: row.units_label || `${row.units} قطعة`,
+    ...flavorData(row.flavors, site, row.slug, local, row.selection, shared),
+    image: row.image_url || local?.image || null,
+    accent: row.accent,
+    deliveryNote: shippingLabel(row, site),
+    shippingFee: shippingFee(row, site),
+    shippingMode: shippingMode(row, site),
+    freeShipping: shippingFee(row, site) === 0,
+  }
+}
+
 function readCache(site) {
   try {
     const parsed = JSON.parse(localStorage.getItem(CACHE_PREFIX + site))
