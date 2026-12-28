@@ -49,3 +49,8 @@
   .bc-stepper button { width: 34px; height: 36px; }
   .bc-stepper span { min-width: 28px; height: 36px; }
 }
+
+/* «كله …» quick chips in one horizontal scroll row (like the old picker) */
+.bc-dist-quick { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; scroll-snap-type: x proximity; }
+.bc-dist-quick::-webkit-scrollbar { display: none; }
+.bc-dist-quick .bc-chip { flex: none; white-space: nowrap; scroll-snap-align: start; }

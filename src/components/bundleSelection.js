@@ -22,7 +22,16 @@ export function autoBundleValues(components = []) {
 }
 
 export function emptyBundleValues(components = []) {
-  return autoBundleValues(components);
+  // "distribute" components start already filled, spread evenly over the flavors
+  // (e.g. 30 cans over 5 flavors = 6 each) — the customer just adjusts.
+  const auto = autoBundleValues(components);
+  components.forEach((component) => {
+    const options = component.flavorOptions || [];
+    if (component.distribute && options.length && !(auto[component.key] || []).length) {
+      auto[component.key] = Array.from({ length: component.choose }, (_, i) => options[i % options.length].id);
+    }
+  });
+  return auto;
 }
 
 export function normalizeBundleValues(components = [], saved) {
