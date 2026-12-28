@@ -1,5 +1,5 @@
 /* ─── RESET & BASE ─────────────────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+/* Cairo font: self-hosted in /public/fonts (see index.css) — the duplicate Google Fonts import was removed (it blocked rendering). */
 
 *,
 *::before,
@@ -3063,3 +3063,7 @@ body {
     padding: 4px 8px;
   }
 }
+
+/* keep intrinsic width/height attributes from stretching images */
+.topbar-logo, .footer-logo { width: auto; }
+.hero-spread-cluster .jar { height: auto; }

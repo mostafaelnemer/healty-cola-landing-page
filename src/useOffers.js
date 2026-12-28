@@ -9,40 +9,18 @@ const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 const CACHE_PREFIX = 'ht_offers_v3_'
 const TIMEOUT_MS = 6000
 
-let clientPromise
-export function getPublicClient() {
-  if (!SUPABASE_URL || !SUPABASE_KEY) return Promise.resolve(null)
-  clientPromise ??= import('@supabase/supabase-js').then(({ createClient }) =>
-    createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    }),
-  )
-  return clientPromise
-}
-
-export function mapOffer(row, local, site = row.site) {
-  const price = Number(row.price)
-  const originalPrice = Number(row.original_price)
-  const shared = Boolean(row.shared_id && row.shared_id !== row.id)
-
-  return {
-    id: row.slug,
-    name: row.name,
-    badge: row.badge || '',
-    description: row.description || '',
-    note: row.note || '',
-    price,
-    originalPrice,
-    saving: Math.max(0, originalPrice - price),
-    units: row.units,
-    unitsLabel: row.units_label || `${row.units} قطعة`,
-    ...flavorData(row.flavors, site, row.slug, local, row.selection, shared),
-    image: row.image_url || local?.image || null,
-    accent: row.accent,
-    deliveryNote: shippingLabel(row, site),
-    shippingFee: shippingFee(row, site),
-    shippingMode: shippingMode(row, site),
-    freeShipping: shippingFee(row, site) === 0,
+// Light REST reader (no supabase-js download): same public data, one request.
+export async function restSelect(path, signal) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return { data: null, error: 'not-configured' }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+      signal,
+    })
+    if (!res.ok) return { data: null, error: res.status }
+    return { data: await res.json(), error: null }
+  } catch (error) {
+    return { data: null, error }
   }
 }
 
@@ -71,15 +49,10 @@ export function useOffers(site, localBundles) {
 
     ;(async () => {
       try {
-        const client = await getPublicClient()
-        if (!client) return
-        const { data, error } = await client
-          .from('offers')
-          .select('*')
-          .eq('site', site)
-          .eq('is_active', true)
-          .order('sort_order', { ascending: true })
-          .abortSignal(controller.signal)
+        const { data, error } = await restSelect(
+          `offers?select=*&site=eq.${encodeURIComponent(site)}&is_active=eq.true&order=sort_order.asc`,
+          controller.signal,
+        )
         if (cancelled || error || !Array.isArray(data)) return
         setRows(data)
         try {

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { resolvePageContent } from './pageContent.js'
-import { getPublicClient } from './useOffers.js'
+import { restSelect } from './useOffers.js'
 
 const ContentContext = createContext(null)
 const CACHE_PREFIX = 'ht_page_content_v1_'
@@ -17,10 +17,9 @@ export function PageContentProvider({ site, children }) {
     const timer = setTimeout(() => controller.abort(), 6000)
     ;(async () => {
       try {
-        const client = await getPublicClient()
-        if (!client || cancelled || controller.signal.aborted) return
-        const { data, error } = await client.from('page_content').select('content').eq('site', site).abortSignal(controller.signal).maybeSingle()
-        if (cancelled || error) return
+        const { data: rows, error } = await restSelect(`page_content?select=content&site=eq.${encodeURIComponent(site)}&limit=1`, controller.signal)
+        if (cancelled || error || !Array.isArray(rows)) return
+        const data = rows[0] || null
         // A missing row deliberately restores the original copy, even with an old cache.
         const values = resolvePageContent(site, data?.content)
         setSnapshot({ site, values })

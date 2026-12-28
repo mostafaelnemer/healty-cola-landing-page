@@ -3,15 +3,15 @@ import { usePageContent } from './PageContent.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { buildPurchaseMeta, markOrderPurchaseSent, sendServerEvent, trackBrowserEventOnce, trackMetaEvent, wasOrderPurchaseSent } from './metaTracking'
 import { CheckCircle2, Phone, Mail } from 'lucide-react'
-import canCola from './assets/cola.jpeg'
-import canPineapple from './assets/pineapple.jpeg'
-import canLemonMint from './assets/lemon_mint.jpeg'
-import canOrange from './assets/orange.jpeg'
-import canGreenApple from './assets/green_apple.jpeg'
-import canMixBerries from './assets/mix_berries.jpeg'
-import logo from './assets/logo.png'
-import offerThirtyCans from './assets/offer_30_cans.jpeg'
-import offerFivePlusOne from './assets/offer_5_plus_1.jpeg'
+import canCola from './assets/cola.webp'
+import canPineapple from './assets/pineapple.webp'
+import canLemonMint from './assets/lemon_mint.webp'
+import canOrange from './assets/orange.webp'
+import canGreenApple from './assets/green_apple.webp'
+import canMixBerries from './assets/mix_berries.webp'
+import logo from './assets/logo.webp'
+import offerThirtyCans from './assets/offer_30_cans.webp'
+import offerFivePlusOne from './assets/offer_5_plus_1.webp'
 import spreadDark from './assets/spread/spread-dark.webp'
 import spreadSeyami from './assets/spread/spread-seyami.webp'
 import spreadChocolate from './assets/spread/spread-chocolate.webp'
@@ -134,9 +134,9 @@ function HeroSpread() {
     <div className="hero-can-item spread">
       <div className="bottle-platform spread-platform" />
       <div className="hero-spread-cluster" key={i}>
-        <img className="jar jar-side jar-a" src={trio[1].img} alt={`Healthy Spread ${trio[1].name}`} />
-        <img className="jar jar-side jar-b" src={trio[2].img} alt={`Healthy Spread ${trio[2].name}`} />
-        <img className="jar jar-main" src={trio[0].img} alt={`Healthy Spread ${trio[0].name} — بدون سكر مضاف`} />
+        <img className="jar jar-side jar-a" src={trio[1].img} alt={`Healthy Spread ${trio[1].name}`} width="420" height="420" decoding="async" />
+        <img className="jar jar-side jar-b" src={trio[2].img} alt={`Healthy Spread ${trio[2].name}`} width="420" height="420" decoding="async" />
+        <img className="jar jar-main" src={trio[0].img} alt={`Healthy Spread ${trio[0].name} — بدون سكر مضاف`} width="420" height="420" decoding="async" />
       </div>
       <div className="bottle-label spread-label">
         <span className="bottle-label-line">سبريد · {heroSpreads.length} نكهات</span>
@@ -718,7 +718,7 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
       )}
 
       <header className="topbar">
-        <img src={logo} alt="Healthy & Tasty" className="topbar-logo" />
+        <img src={logo} alt="Healthy & Tasty" className="topbar-logo" width="360" height="89" decoding="async" />
         <button type="button" className="topbar-cta" onClick={scrollToBundles}>
           {content.headerCta}
         </button>
@@ -772,7 +772,7 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
                 ))}
               </div>
               <div className="bottle-platform" />
-              <img src={canCola} alt={`كانز Healthy Cola بنكهة الكولا — ${CAN_SIZE}`} />
+              <img src="/hero/cola.webp" alt={`كانز Healthy Cola بنكهة الكولا — ${CAN_SIZE}`} width="450" height="800" fetchpriority="high" />
               <div className="bottle-label">كولا · {CAN_SIZE}</div>
             </div>
             <HeroSpread />
@@ -794,7 +794,7 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
                 ))}
               </div>
               <div className="bottle-platform lemon-platform" />
-              <img src={canLemonMint} alt={`كانز Healthy Cola ليمون نعناع — ${CAN_SIZE}`} />
+              <img src="/hero/lemon-mint.webp" alt={`كانز Healthy Cola ليمون نعناع — ${CAN_SIZE}`} width="450" height="800" fetchpriority="high" />
               <div className="bottle-label lemon-label">
                 <span className="bottle-label-line">ليمون نعناع · {CAN_SIZE}</span>
               </div>
@@ -853,7 +853,7 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
                 {inCart && <div className="selected-check">✓</div>}
                 {bundle.badge && <div className="bundle-row-badge">{bundle.badge}</div>}
                 <div className="bundle-row-img">
-                  <img src={bundle.image || canCola} alt={`صورة ${bundle.name} — Healthy Cola`} loading="lazy" />
+                  <img src={bundle.image || canCola} alt={`صورة ${bundle.name} — Healthy Cola`} loading="lazy" decoding="async" />
                 </div>
                 <div className="bundle-row-info">
                   <h3>{bundle.name}</h3>
@@ -966,7 +966,7 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
       )}
 
       <footer className="footer">
-        <img src={logo} alt="شعار Healthy and Tasty" className="footer-logo" />
+        <img src={logo} alt="شعار Healthy and Tasty" className="footer-logo" loading="lazy" width="360" height="89" />
         <div className="footer-links">
           <a href={`tel:${content.phone}`}><Phone size={16} /> {content.phoneLabel}</a>
           <a href={`mailto:${content.email}`}><Mail size={16} /> {content.emailLabel}</a>
