@@ -13,6 +13,7 @@ import logo from './assets/logo.png'
 import offerThirtyCans from './assets/offer_30_cans.jpeg'
 import offerFivePlusOne from './assets/offer_5_plus_1.jpeg'
 import { useOffers } from './useOffers'
+import { saveAbandonedCart, hasContact } from './abandonedCart.js'
 import BundleComponents from './components/BundleComponents.jsx'
 import { emptyBundleValues, bundleValuesComplete, describeBundleValues } from './components/bundleSelection.js'
 import './App.css'
@@ -94,9 +95,9 @@ const heroPerks = [
   {label: '0 سكر' },
   {label: '0 سعرات' },
   {label: '6 نكهات' },
-  {label: 'مناسب للكيتو' },
   {label: 'بدون أسبارتام' },
-  {label: 'مناسبة لمرضى السكر' },
+  {label: 'محلى بالاستيفيا' },
+  {label: 'مناسب للكيتو والدايت' },
 ]
 
 const flavorShowcase = [
@@ -111,8 +112,8 @@ const flavorShowcase = [
 const benefitCards = [
   { icon: '🔥', title: 'طعم كولا حقيقي', text: 'صودا قوية، نكهة غنية، وطعم حقيقي في أي وقت من اليوم.' },
   { icon: '🌈', title: '6 نكهات مختلفة', text: 'كولا، أناناس، ليمون نعناع، برتقال، تفاح أخضر، وتوت مشكل — اختار اللي يعجبك.' },
-  { icon: '💪', title: 'لنمط حياتك', text: 'مناسب للرياضيين، مرضى السكر، نظام الكيتو، والأنظمة منخفضة السعرات.' },
-  { icon: '🚀', title: 'طلب سريع', text: 'ادخل بياناتك — فريق Healthy Cola هيتواصل سريعاً للتأكيد، والتوصيل يبدأ خلال ساعات بعدها.' },
+  { icon: '🍫', title: 'سبريد غني بدون سكر مضاف', text: 'سبريد بطعم غني وكريمي من غير سكر مضاف — للفطار أو كسناك في أي وقت.' },
+  { icon: '💪', title: 'يناسب الكيتو والدايت ومرضى السكر', text: 'مناسب للرياضيين، مرضى السكر، نظام الكيتو، والأنظمة منخفضة السعرات.' },
 ]
 
 const egyptGovs = ['القاهرة', 'الجيزة', 'الإسكندرية', 'دمياط', 'طنطا', 'المنصورة', 'السويس']
@@ -275,6 +276,36 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
     initialItems.map(item => needsComponents(item.bundle) ? emptyBundleValues(item.bundle.components) : null)
   )
 
+  // ── Abandoned cart: save what the customer typed (1.5s after they stop typing) ──
+  const abandonedSnapshot = () => ({
+    site: 'cola',
+    name: name.trim(),
+    phone: phone.trim(),
+    gov,
+    address: address.trim(),
+    notes: notes.trim(),
+    items: items.map((item, i) => needsComponents(item.bundle)
+      ? `${item.bundle.name} ×${item.qty} (${describeBundleValues(item.bundle.components, itemComponents[i])})`
+      : `${item.bundle.name} ×${item.qty} (${describeFlavors(item.bundle, itemFlavors[i] || {})})`).join(' | '),
+    total: items.length ? calcOrderTotal(items) : null,
+  })
+  const abandonedRef = useRef(abandonedSnapshot)
+  abandonedRef.current = abandonedSnapshot
+  useEffect(() => {
+    if (status === 'sending' || status === 'done' || !hasContact(phone)) return
+    const t = setTimeout(() => saveAbandonedCart(abandonedRef.current()), 1500)
+    return () => clearTimeout(t)
+  }, [name, phone, gov, address, notes, items, itemFlavors, itemComponents, status])
+  useEffect(() => {
+    // last chance when the customer closes / leaves the page
+    const onHide = () => {
+      const snap = abandonedRef.current()
+      if (hasContact(snap.phone) && !purchaseSubmitLock.current) saveAbandonedCart(snap)
+    }
+    window.addEventListener('pagehide', onHide)
+    return () => window.removeEventListener('pagehide', onHide)
+  }, [])
+
   const removeItem = (i) => {
     setItems(prev => prev.filter((_, idx) => idx !== i))
     setItemFlavors(prev => prev.filter((_, idx) => idx !== i))
@@ -388,6 +419,9 @@ function StepConfirm({ cartItems: initialItems, onBack }) {
 
       // Mark order as sent — blocks CAPI re-send on any future submit attempt
       markOrderPurchaseSent()
+
+      // Abandoned cart: this customer ordered → mark the saved cart as "ordered"
+      saveAbandonedCart({ ...abandonedRef.current(), status: 'ordered' })
 
       window.history.pushState({}, '', '/confirmation_order')
       setStatus('done')
@@ -649,12 +683,12 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
         <div className="hero-text">
           <p className="eyebrow-pill">Healthy &amp; Tasty تقدم</p>
           <h1>
-            استمتع بالكولا اللي بتحبها…
+            استمتع بالكولا والسبريد اللي بتحبهم…
             <br />
             <span>بطريقة تناسب حياتك الصحية</span>
           </h1>
           <p className="hero-sub">
-            كانز 250 مل بـ 6 نكهات… من غير سكر، من غير سعرات، ومن غير ما تبوّظ نظامك
+            سبريد بدون سكر مضاف + كانز كولا 250 مل بـ6 نكهات — من غير ما تحرم نفسك ومن غير ما تبوّظ نظامك.
           </p>
           <DeliveryHighlight />
           <p className="hero-shipping-note">{shippingSummary(bundles, 'cola')}</p>
@@ -817,9 +851,9 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
 
       <section className="section" id="benefits-section">
         <div className="section-head">
-          <p className="eyebrow-pill">ليه Healthy Cola؟</p>
+          <p className="eyebrow-pill">ليه؟</p>
           <h2>نفس إحساس الكولا… باختيار أذكى</h2>
-          <p>كانز {CAN_SIZE} · {FLAVOR_COUNT_LABEL} — كولا، أناناس، ليمون نعناع، برتقال، تفاح أخضر، وتوت مشكل.</p>
+          <p>سبريد غني وشيكولاتة بار لذيذة من غير سكر مضاف، مناسبين للدايت والكيتو ومرضى السكر من غير ما تحرم نفسك</p>
         </div>
         <div className="benefit-grid">
           {benefitCards.map((b) => (
@@ -835,7 +869,8 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
       <section className="section dark-section">
         <div className="section-head light">
           <p className="eyebrow-pill light">الطلب بسيط</p>
-          <h2>3 خطوات وتستلم عرضك</h2>
+          <h2>الطلب في 3 خطوات</h2>
+          <p>اختار العرض ← ادخل بياناتك ← استلم خلال ساعات</p>
         </div>
         <div className="steps-grid">
           {[
@@ -852,6 +887,7 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
             </div>
           ))}
         </div>
+        <p className="steps-note">الدفع عند الاستلام، والشحن حسب العرض.</p>
       </section>
 
       <section className="section" id="faq">
