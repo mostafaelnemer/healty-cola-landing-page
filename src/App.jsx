@@ -12,6 +12,15 @@ import canMixBerries from './assets/mix_berries.jpeg'
 import logo from './assets/logo.png'
 import offerThirtyCans from './assets/offer_30_cans.jpeg'
 import offerFivePlusOne from './assets/offer_5_plus_1.jpeg'
+import spreadDark from './assets/spread/spread-dark.webp'
+import spreadSeyami from './assets/spread/spread-seyami.webp'
+import spreadChocolate from './assets/spread/spread-chocolate.webp'
+import spreadPrestige from './assets/spread/spread-prestige.webp'
+import spreadProtein from './assets/spread/spread-protein.webp'
+import spreadKeto from './assets/spread/spread-keto.webp'
+import spreadVegan from './assets/spread/spread-vegan.webp'
+import spreadPeanuts from './assets/spread/spread-peanuts.webp'
+import spreadKids from './assets/spread/spread-kids.webp'
 import { useOffers } from './useOffers'
 import { saveAbandonedCart, hasContact } from './abandonedCart.js'
 import BundleComponents from './components/BundleComponents.jsx'
@@ -99,6 +108,41 @@ const heroPerks = [
   {label: 'محلى بالاستيفيا' },
   {label: 'مناسب للكيتو والدايت' },
 ]
+
+/** Healthy Spread jars shown in the hero next to the cola cans (cycles through the flavors). */
+const heroSpreads = [
+  { img: spreadDark, name: 'دارك' },
+  { img: spreadSeyami, name: 'صيامي' },
+  { img: spreadChocolate, name: 'أوريجينال' },
+  { img: spreadPrestige, name: 'بريستيج' },
+  { img: spreadProtein, name: 'بروتين' },
+  { img: spreadKeto, name: 'كيتو' },
+  { img: spreadVegan, name: 'فيجن' },
+  { img: spreadPeanuts, name: 'بالفول السوداني' },
+  { img: spreadKids, name: 'أطفال' },
+]
+
+function HeroSpread() {
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => setI(v => (v + 1) % heroSpreads.length), 2600)
+    return () => clearInterval(t)
+  }, [])
+  return (
+    <div className="hero-can-item spread">
+      <div className="bottle-platform spread-platform" />
+      <div className="hero-spread-stack">
+        {heroSpreads.map((s, idx) => (
+          <img key={s.name} src={s.img} alt={idx === i ? `Healthy Spread ${s.name} — بدون سكر مضاف` : ''} aria-hidden={idx !== i} className={idx === i ? 'is-on' : ''} loading={idx === 0 ? 'eager' : 'lazy'} />
+        ))}
+      </div>
+      <div className="bottle-label spread-label">
+        <span className="bottle-label-line">سبريد · {heroSpreads[i].name}</span>
+      </div>
+    </div>
+  )
+}
 
 const flavorShowcase = [
   { name: 'كولا', en: 'Cola', desc: 'الطعم الأصلي اللي بتحبه — صودا غنية بدون سكر.', image: canCola, accent: '#E63946' },
@@ -730,6 +774,7 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
               <img src={canCola} alt={`كانز Healthy Cola بنكهة الكولا — ${CAN_SIZE}`} />
               <div className="bottle-label">كولا · {CAN_SIZE}</div>
             </div>
+            <HeroSpread />
             <div className="hero-can-item lemon">
               <div className="bubbles-wrap">
                 {[
