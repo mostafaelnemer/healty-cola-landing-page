@@ -746,7 +746,7 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
           </div>
           <div className="hero-btns">
             <button type="button" className="primary-btn" onClick={scrollToBundles}>
-              🛒 اطلب عروض الكولا
+              🛒 اطلب عروض السبريد والكولا
             </button>
             <a className="secondary-btn" href="#bundles-section">شوف الباقات ↓</a>
           </div>

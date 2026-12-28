@@ -2,16 +2,21 @@
 // component.key and each entry is the list of chosen flavor ids.
 export function componentIsAuto(component) {
   const options = component?.flavorOptions || [];
+  if (component?.distribute) return options.length === 1;
   return Boolean(component?.choose) && options.length > 0 && options.length === component.choose;
+}
+
+// Ids for an auto component (one per piece for "distribute", one per pick otherwise)
+function autoIds(component) {
+  const options = component.flavorOptions || [];
+  if (component.distribute) return Array(component.choose).fill(options[0].id);
+  return options.slice(0, component.choose).map((option) => option.id);
 }
 
 export function autoBundleValues(components = []) {
   return Object.fromEntries(components.map((component) => {
     if (!component.choose) return [component.key, []];
-    const options = component.flavorOptions || [];
-    if (options.length > 0 && options.length === component.choose) {
-      return [component.key, options.slice(0, component.choose).map((option) => option.id)];
-    }
+    if (componentIsAuto(component)) return [component.key, autoIds(component)];
     return [component.key, []];
   }));
 }
@@ -25,13 +30,12 @@ export function normalizeBundleValues(components = [], saved) {
   return Object.fromEntries(components.map((component) => {
     if (!component.choose) return [component.key, []];
     const options = component.flavorOptions || [];
-    if (options.length > 0 && options.length === component.choose) {
-      return [component.key, options.slice(0, component.choose).map((option) => option.id)];
-    }
+    if (componentIsAuto(component)) return [component.key, autoIds(component)];
     const valid = new Set(options.map((option) => option.id));
     const picked = Array.isArray(source[component.key])
       ? source[component.key].filter((id) => valid.has(id))
       : [];
+    if (component.distribute) return [component.key, picked.slice(0, component.choose)];
     return [component.key, [...new Set(picked)].slice(0, component.choose)];
   }));
 }
@@ -50,8 +54,15 @@ export function describeBundleValues(components = [], values) {
     .map((component) => {
       const options = component.flavorOptions || [];
       const picked = componentIsAuto(component)
-        ? options.slice(0, component.choose).map((option) => option.id)
+        ? autoIds(component)
         : values?.[component.key] || [];
+      if (component.distribute) {
+        const counts = {};
+        picked.forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
+        const parts = Object.entries(counts)
+          .map(([id, n]) => `${options.find((option) => option.id === id)?.name || id} ×${n}`);
+        return parts.length ? `${component.label}: ${parts.join(' + ')}` : `${component.label} ×${component.qty}`;
+      }
       const names = picked
         .map((id) => options.find((option) => option.id === id)?.name)
         .filter(Boolean);

@@ -7,6 +7,20 @@ const toArabic = (value) => String(value).replace(/\d/g, (digit) => ARABIC_DIGIT
 export default function BundleComponents({ components = [], values = {}, onChange, title = 'اختار مكوّنات الباندل' }) {
   const update = (component, ids) => onChange({ ...values, [component.key]: ids });
 
+  // distribute: one flavor per piece → +/- counters (same flavor can repeat)
+  const step = (component, option, delta) => {
+    const current = values[component.key] || [];
+    if (delta > 0) {
+      if (current.length >= component.choose) return;
+      update(component, [...current, option.id]);
+    } else {
+      const idx = current.lastIndexOf(option.id);
+      if (idx === -1) return;
+      update(component, current.filter((_, i) => i !== idx));
+    }
+  };
+  const fillAll = (component, option) => update(component, Array(component.choose).fill(option.id));
+
   const toggle = (component, option) => {
     const current = values[component.key] || [];
     if (component.choose === 1) {
@@ -28,7 +42,7 @@ export default function BundleComponents({ components = [], values = {}, onChang
         const options = component.flavorOptions || [];
         const auto = componentIsAuto(component);
         const picked = auto
-          ? options.slice(0, component.choose).map((option) => option.id)
+          ? (component.distribute ? Array(component.choose).fill(options[0]?.id) : options.slice(0, component.choose).map((option) => option.id))
           : values[component.key] || [];
         const done = component.choose === 0 || picked.length === component.choose;
         return (
@@ -43,13 +57,43 @@ export default function BundleComponents({ components = [], values = {}, onChang
                     ? 'تلقائي ✓'
                     : done
                       ? 'تم الاختيار ✓'
-                      : `اختار ${toArabic(component.choose - picked.length)} من ${toArabic(component.choose)}`}
+                      : component.distribute
+                        ? `وزّع ${toArabic(component.choose)} — باقي ${toArabic(component.choose - picked.length)}`
+                        : `اختار ${toArabic(component.choose - picked.length)} من ${toArabic(component.choose)}`}
               </span>
             </header>
             {component.choose === 0 ? (
               <p className="bc-fixed">المكوّن ده جزء ثابت من الباندل.</p>
             ) : options.length === 0 ? (
               <p className="bc-empty" role="status">مفيش نكهات متاحة للمكوّن ده حاليًا.</p>
+            ) : component.distribute && !auto ? (
+              <div className="bc-dist" role="group" aria-label={`توزيع نكهات ${component.label}`}>
+                {options.length > 1 && (
+                  <div className="bc-dist-quick">
+                    {options.map((option) => (
+                      <button key={option.id} type="button" className="bc-chip" onClick={() => fillAll(component, option)}>
+                        كله {option.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {options.map((option) => {
+                  const n = picked.filter((id) => id === option.id).length;
+                  return (
+                    <div key={option.id} className={`bc-dist-row${n ? ' is-on' : ''}`}>
+                      {option.image
+                        ? <img src={option.image} alt="" loading="lazy" decoding="async" />
+                        : <span className="bc-option-dot" aria-hidden="true" />}
+                      <span className="bc-dist-name">{option.name}</span>
+                      <div className="bc-stepper">
+                        <button type="button" aria-label={`زود ${option.name}`} disabled={picked.length >= component.choose} onClick={() => step(component, option, 1)}>+</button>
+                        <span aria-live="polite">{toArabic(n)}</span>
+                        <button type="button" aria-label={`قلل ${option.name}`} disabled={n === 0} onClick={() => step(component, option, -1)}>−</button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             ) : (
               <div className="bc-options" role="group" aria-label={`نكهات ${component.label}`}>
                 {options.map((option) => {

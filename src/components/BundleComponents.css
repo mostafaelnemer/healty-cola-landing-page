@@ -15,3 +15,16 @@
 .bc-option.is-selected { border-color: #10b981; background: #ecfdf5; font-weight: 700; }
 .bc-option.is-selected .bc-option-dot { background: #10b981; }
 .bc-option:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* distribute (one flavor per piece) */
+.bc-dist { display: grid; gap: 8px; }
+.bc-dist-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.bc-chip { border: 1px solid var(--line, #e5e7eb); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.bc-dist-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line, #e5e7eb); border-radius: 12px; padding: 8px 10px; }
+.bc-dist-row.is-on { border-color: #7c3aed; background: #faf5ff; }
+.bc-dist-row img { width: 36px; height: 36px; object-fit: contain; }
+.bc-dist-name { flex: 1; font-weight: 700; }
+.bc-stepper { display: flex; align-items: center; gap: 6px; }
+.bc-stepper button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #d1d5db; background: #fff; font-size: 1.1rem; cursor: pointer; }
+.bc-stepper button:disabled { opacity: 0.35; cursor: default; }
+.bc-stepper span { min-width: 22px; text-align: center; font-weight: 800; }

@@ -86,11 +86,15 @@ export function flavorData(raw, site, slug, local, selection, shared = false) {
   })
   const components = sel ? sel.items.map(item => {
     const itemOptions = item.choose > 0 ? options.filter(f => f.group === item.group) : []
+    // "distribute": the customer picks a flavor for EVERY piece (choose = qty, e.g. 30 cans
+    // spread over 6 flavors, or 2 spreads that can be the same flavor) — counts, repeats allowed.
+    const distribute = item.choose > 1 && item.choose === item.qty
     return {
       ...item,
+      distribute,
       flavorOptions: itemOptions,
       flavors: itemOptions.map(f => f.name),
-      available: item.choose === 0 || itemOptions.length >= item.choose,
+      available: item.choose === 0 || (distribute ? itemOptions.length > 0 : itemOptions.length >= item.choose),
     }
   }) : null
   const required = groups.filter(group => group !== 'default' || all.some(f => f.group === group))
