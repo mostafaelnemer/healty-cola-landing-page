@@ -2,7 +2,9 @@ import { componentIsAuto } from './bundleSelection.js';
 import './BundleComponents.css';
 
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-const toArabic = (value) => String(value).replace(/\d/g, (digit) => ARABIC_DIGITS[digit]);
+// const toArabic = (value) => String(value).replace(/\d/g, (digit) => ARABIC_DIGITS[digit]);
+// Numbers shown in English digits (1, 2, 3) like the rest of the order page
+const toArabic = (value) => String(value);
 
 export default function BundleComponents({ components = [], values = {}, onChange, title = 'اختار مكوّنات الباندل' }) {
   const update = (component, ids) => onChange({ ...values, [component.key]: ids });
