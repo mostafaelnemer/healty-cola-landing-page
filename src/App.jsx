@@ -914,8 +914,7 @@ function Landing({ bundles, offersReady, onConfirm, initialCart = {} }) {
       <section className="section" id="benefits-section">
         <div className="section-head">
           <p className="eyebrow-pill">ليه؟</p>
-          <h2>نفس إحساس الكولا… باختيار أذكى</h2>
-          <p>سبريد غني وشيكولاتة بار لذيذة من غير سكر مضاف، مناسبين للدايت والكيتو ومرضى السكر من غير ما تحرم نفسك</p>
+          {/* heading + sub text removed at the client's request */}
         </div>
         <div className="benefit-grid">
           {benefitCards.map((b) => (
